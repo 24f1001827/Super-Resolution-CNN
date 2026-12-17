@@ -1,0 +1,31 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# PyTorch checkpoints, weights & TorchScript artifacts
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.ts
+
+# Datasets, generated outputs & plots
+data/
+outputs/
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# VS Code & OS junk
+.vscode/*
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
