@@ -98,7 +98,7 @@ def main():
     _, _, h, w = lr_tensor.shape
     bicubic_tensor = (
         TF.resize(
-            lr_tensor,
+            lr_tensor.squeeze(0).cpu(),
             [h * 2, w * 2],
             interpolation=TF.InterpolationMode.BICUBIC,
             antialias=True,
