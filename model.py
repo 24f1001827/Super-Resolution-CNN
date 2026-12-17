@@ -14,7 +14,7 @@ class SuperCNN2x(nn.Module):
         
         # PixelShuffle(r) rearranges (B, C * r^2, H, W) -> (B, C, H * r, W * r)
         self.upsample = nn.Sequential(
-            nn.Conv2d(num_features, num_features * (scale ** 2), kernel_size=3, padding=1),
+            nn.Conv2d(num_features, 3 * (scale ** 2), kernel_size=3, padding=1),
             nn.PixelShuffle(scale),
             nn.ReLU(),
         )
