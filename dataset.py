@@ -38,7 +38,7 @@ class SuperResolutionDataset(Dataset):
         with Image.open(hr_image_path) as img:
             hr_image = img.convert('RGB')
 
-        height, width = hr_image.size
+        width,height = hr_image.size
         
         if height < self.hr_patch_size or width < self.hr_patch_size:
             new_width = max(width, self.hr_patch_size)
@@ -72,39 +72,39 @@ class SuperResolutionDataset(Dataset):
     
 
 def create_dataloader(
-        train_dir: str | Path,
-        val_dir: str | Path, 
-        batch_size: int = 16, 
-        scale: int = 2, 
-        hr_patch_size: int = 128, 
-        augment: bool = True,  
-        num_workers: int = 4
-        ) -> DataLoader:
-    
+    train_dir: str | Path,
+    val_dir: str | Path,
+    batch_size: int = 16,
+    scale: int = 2,
+    hr_patch_size: int = 128,
+    augment: bool = True,
+    num_workers: int = 4,
+    pin_memory: bool = True,
+) -> tuple[DataLoader, DataLoader]:
     train_ds = SuperResolutionDataset(
         image_dir=train_dir,
         scale=scale,
         hr_patch_size=hr_patch_size,
-        augment=augment
+        augment=augment,
     )
     val_ds = SuperResolutionDataset(
         image_dir=val_dir,
         scale=scale,
         hr_patch_size=hr_patch_size,
-        augment=False
+        augment=False,
     )
     train_dataloader = DataLoader(
         dataset=train_ds,
         batch_size=batch_size,
         shuffle=True,
         num_workers=num_workers,
-        pin_memory=True
+        pin_memory=pin_memory,
     )
     val_dataloader = DataLoader(
         dataset=val_ds,
         batch_size=batch_size,
         shuffle=False,
         num_workers=num_workers,
-        pin_memory=True
+        pin_memory=pin_memory,
     )
     return train_dataloader, val_dataloader
