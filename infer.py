@@ -41,14 +41,24 @@ def psnr(pred: torch.Tensor, target: torch.Tensor, max_val: float = 1.0) -> floa
     psnr = 10 * torch.log10(max_val ** 2 / mse)
     return psnr.item()
 
-def load_model(checkpoint_path: Path, num_features: int, device: torch.device) -> nn.Module:
+
+def infer_num_features(state_dict: dict[str, torch.Tensor], default: int = 64) -> int:
+    for tensor in state_dict.values():
+        if isinstance(tensor, torch.Tensor) and tensor.ndim == 4 and tensor.shape[1] == 3:
+            return int(tensor.shape[0])
+    return default
+
+
+def load_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Checkpoint file not found: {checkpoint_path}")
     state_dict = torch.load(checkpoint_path, map_location=device)
+    num_features = infer_num_features(state_dict)
     model = SuperCNN2x(num_features=num_features).to(device)
     model.load_state_dict(state_dict)
     model.eval()
     return model
+
 
 @torch.no_grad()
 def main():
@@ -62,7 +72,9 @@ def main():
     
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = load_model(args.checkpoint_path, args.num_features, device)
+    model = load_model(args.checkpoint,device)
+
+    lr_image = Image.open(args.input_image).convert('RGB')
 
     if args.scale_input_to:
         if len(args.scale_input_to) != 2:
@@ -70,10 +82,12 @@ def main():
         target_height, target_width = args.scale_input_to
         if target_height <= 0 or target_width <= 0:
             raise ValueError("scale-input-to dimensions must be positive integers.")
-        
-
-    # Load and preprocess the input image
-    lr_image = Image.open(args.input_image).convert('RGB')
+        lr_image = TF.resize(
+            lr_image, 
+            (target_height, target_width),
+              interpolation=TF.InterpolationMode.BICUBIC
+              )
+    
 
     # Convert RGB image to (1, 3, H, W) tensor
     lr_tensor = TF.to_tensor(lr_image).unsqueeze(0).to(device) 
@@ -81,7 +95,7 @@ def main():
     # Perform inference
     hr_tensor = model(lr_tensor).squeeze(0).clamp(0.0, 1.0).cpu()  # (3, 2H, 2W)
 
-    _, h, w = lr_tensor.shape
+    _, _, h, w = lr_tensor.shape
     bicubic_tensor = (
         TF.resize(
             lr_tensor,

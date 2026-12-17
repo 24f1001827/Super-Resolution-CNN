@@ -38,7 +38,7 @@ class SuperResolutionDataset(Dataset):
         with Image.open(hr_image_path) as img:
             hr_image = img.convert('RGB')
 
-        width,height = hr_image.size
+        width, height = hr_image.size
         
         if height < self.hr_patch_size or width < self.hr_patch_size:
             new_width = max(width, self.hr_patch_size)
